@@ -153,32 +153,4 @@ public partial class MainWindow : Window
   var root=settings.Root;var importSettings=new Settings{GameRoot=root};string? id=null;await Run("导入 "+Path.GetFileName(d.FileName),async t=>id=await resources.ImportPack(d.FileName,importSettings,t),()=>{if(settings.Root==root)settings.SelectedVersion=id??"";settings.Save();RefreshVersions();ManagePage();});
  }
  Task SelectFile(ProjectHit hit){ResourceDetailPage(hit);return Task.CompletedTask;}
- async Task LoginDialog()
- {
-  using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(16));
-  var dialog=new Window{Owner=this,Title="浏览器登录 Minecraft",Width=640,Height=365,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brush("#171F2D"),Foreground=Brushes.White,ResizeMode=ResizeMode.NoResize};
-  var code=Text("正在获取登录代码…",27,Mint);code.Margin=new(0,22,0,18);var description=Text("即将打开系统默认浏览器，请在 Microsoft 网页中完成登录。",12,Muted);var progress=new ProgressBar{IsIndeterminate=true,Height=3,Margin=new(0,6,0,16)};string verification="",userCode="";
-  var reopen=Button("重新打开网页",()=>Open(verification));var copy=Button("复制代码",()=>{Clipboard.SetText(userCode);description.Text="登录代码已复制，请粘贴到 Microsoft 登录网页。";});reopen.IsEnabled=copy.IsEnabled=false;
-  var configure=Button("登录应用设置",()=>dialog.DialogResult=true);dialog.Content=new Border{Padding=new(28),Child=Column(Text("登录 Minecraft",23),description,code,progress,Row(reopen,copy,configure,Button("取消",()=>dialog.Close())))};dialog.Closed+=(_,_)=>cts.Cancel();
-  dialog.Loaded+=async(_,_)=>
-  {
-   if(!Guid.TryParse(settings.ClientId,out _)){code.Text="尚未配置登录应用";description.Text="Microsoft 浏览器授权需要启动器的应用注册信息。此启动器尚未配置 Microsoft 应用 Client ID，暂时无法生成授权代码。配置有效的登录应用后，点击登录会自动打开 Microsoft 网页，无需在启动器中输入账号或密码。";progress.Visibility=Visibility.Collapsed;return;}
-   configure.IsEnabled=false;
-   try
-   {
-    var a=await Accounts.Login(settings.ClientId,(c,u)=>Dispatcher.Invoke(()=>
-    {
-     if(!Uri.TryCreate(u,UriKind.Absolute,out var uri)||uri.Scheme!="https"||!(uri.Host=="microsoft.com"||uri.Host.EndsWith(".microsoft.com")||uri.Host=="login.live.com"))throw new IOException("登录服务返回了无法识别的验证地址。");
-     userCode=c;verification=u;code.Text=c;reopen.IsEnabled=copy.IsEnabled=true;bool copied=false;
-     try{Clipboard.SetText(c);copied=true;}catch{}
-     description.Text="请在打开的 Microsoft 网页中输入下方代码"+(copied?"（已自动复制）。":"。可点击“复制代码”。");
-     try{Open(verification);}catch{description.Text+=" 网页未能自动打开，请点击“重新打开网页”。";}
-    }),cts.Token);
-    settings.UseMicrosoft=true;settings.Save();dialog.Close();avatarKey="";RefreshVersions();Status("已登录："+a.Name);
-   }
-   catch(OperationCanceledException){configure.IsEnabled=true;if(dialog.IsVisible){description.Text="本次登录已超时，请关闭后重新登录。";code.Text="登录已结束";progress.Visibility=Visibility.Collapsed;reopen.IsEnabled=copy.IsEnabled=false;}}
-   catch(Exception ex){configure.IsEnabled=true;if(dialog.IsVisible){description.Text=ex.Message;code.Text="登录未完成";progress.Visibility=Visibility.Collapsed;reopen.IsEnabled=copy.IsEnabled=false;}}
-  };
-  if(dialog.ShowDialog()==true&&ConfigureLoginClient()){await LoginDialog();return;}Show("home");await Task.CompletedTask;
- }
 }

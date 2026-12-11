@@ -24,6 +24,19 @@ public partial class MainWindow
    else if(existing.State==GameState.Running){var close=existing.CloseAsync();RefreshLaunchState();await close;RefreshLaunchState();}
    return;
   }
+  if(settings.UseMicrosoft&&Accounts.Load()==null)
+  {
+   try{if(!await LoginDialog())return;}catch(Exception ex){Error(ex);return;}
+   v=Selected;if(v==null||deletingVersions.Contains(v.GameDir)||deletingGameRoots.Count>0)return;
+  }
+  if(settings.UseMicrosoft&&Accounts.Load()==null)
+  {
+   LaunchButton.IsEnabled=false;
+   try{if(!await LoginDialog())return;}
+   catch(Exception ex){Error(ex);return;}
+   finally{RefreshLaunchState();}
+   v=Selected;if(v==null)return;
+  }
   if(!settings.UseMicrosoft&&!CommitOfflineName(true))return;
   // Snapshot preferences before the worker starts; later account/settings changes
   // apply to the next launch, rather than changing an in-flight launch.

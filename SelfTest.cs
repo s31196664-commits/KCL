@@ -11,7 +11,7 @@ public static class SelfTest
   void Check(bool valid,string name){if(!valid)throw new Exception("FAIL: "+name);report.Add("PASS: "+name);}
   try
   {
-   PortableChecks.Run(Check,temp);await SessionChecks.Run(Check,temp);await EditionChecks.Run(Check,temp);
+   await MicrosoftLoginChecks.Run(Check);PortableChecks.Run(Check,temp);await SessionChecks.Run(Check,temp);await EditionChecks.Run(Check,temp);
    ReleaseChecks.Run(Check,temp);
    Check(Settings.OfflineUuid("Steve")=="5627dd98e6be3c21b8a8e92344183641","Java-compatible offline UUID");
    var deletion=new Transfer{Name="delete-test"};deletion.Delete();Check(deletion.Removed&&deletion.Cancellation.IsCancellationRequested,"Delete task cancels its operation and marks record removed");

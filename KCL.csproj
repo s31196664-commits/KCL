@@ -2,8 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>KCL</AssemblyName><RootNamespace>LumaLauncher</RootNamespace><Product>KCL</Product><Description>KCL Minecraft Launcher</Description><Version>3.4.1</Version>
-    <InformationalVersion>3.4.1+2026120402</InformationalVersion>
+    <AssemblyName>KCL</AssemblyName><RootNamespace>LumaLauncher</RootNamespace><Product>KCL</Product><Description>KCL Minecraft Launcher</Description><Version>3.4.2</Version>
+    <InformationalVersion>3.4.2+2026120403</InformationalVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier><RuntimeFrameworkVersion>8.0.32</RuntimeFrameworkVersion>
     <PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -13,6 +13,13 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>KCL.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup Condition="'$(KclMicrosoftClientId)' != ''">
+    <AssemblyMetadata Include="KclMicrosoftClientId" Value="$(KclMicrosoftClientId)" />
+  </ItemGroup>
+  <Target Name="ValidateKclLoginApp" BeforeTargets="GenerateAssemblyInfo" Condition="'$(KclMicrosoftClientId)' != ''">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(KclMicrosoftClientId)', '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')) Or '$(KclMicrosoftClientId)' == '00000000-0000-0000-0000-000000000000'"
+           Text="KclMicrosoftClientId must be a valid, approved application (client) ID."/>
+  </Target>
   <ItemGroup><PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" /></ItemGroup>
   <ItemGroup><Resource Include="Assets\*.png" /></ItemGroup>
   <ItemGroup><Resource Include="KCL.ico" /></ItemGroup>

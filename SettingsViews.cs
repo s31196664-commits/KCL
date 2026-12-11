@@ -30,9 +30,9 @@ public partial class MainWindow
   if(settingsSection=="services")
   {
    var client=new TextBox{Text=settings.ClientId};var curse=new PasswordBox{Password=settings.CurseForgeKey};var github=new PasswordBox{Password=settings.GitHubToken};var form=new StackPanel();
-   Field(form,"Microsoft 应用 Client ID",client,"正版登录需要获准访问 Minecraft API 的公共客户端应用。账户与离线名称在首页管理。");
+   Field(form,"Microsoft 应用 Client ID（开发者选项）",client,MicrosoftOAuth.BuiltInClientId==""?"仅填获 Mojang 批准的应用 ID。":"留空则使用 KCL 内置的登录应用。");
    Field(form,"CurseForge API Key",curse,"未配置时可以使用 Modrinth。密钥由当前 Windows 用户加密保存。");Field(form,"GitHub Token · 可选",github,"公开仓库遇到限流时使用，仅发送给 GitHub API。");
-   form.Children.Add(Row(Button("保存服务设置",()=>{settings.ClientId=client.Text.Trim();settings.CurseForgeKey=curse.Password.Trim();settings.GitHubToken=github.Password.Trim();settings.Save();Status("账户与下载服务已保存");},true),Button("管理账户",()=>Show("home"))));
+   form.Children.Add(Row(Button("保存服务设置",()=>{var raw=client.Text.Trim();var id=MicrosoftOAuth.SelectClientId(raw,null);if(raw.Length>0&&id==""){Status("Microsoft 应用 Client ID 应为有效的 GUID。");client.Focus();return;}settings.ClientId=id;settings.CurseForgeKey=curse.Password.Trim();settings.GitHubToken=github.Password.Trim();settings.Save();Status("账户与下载服务已保存");},true),Button("管理账户",()=>Show("home"))));
    PageContent.Children.Add(Card(Column(Text("账户与下载服务",18),form)));return;
   }
   PageContent.Children.Add(JavaSettingsCard());var chinese=new CheckBox{Content="新安装游戏默认简体中文",IsChecked=settings.ChineseNewGames};

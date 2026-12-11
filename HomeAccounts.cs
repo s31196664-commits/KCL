@@ -24,7 +24,7 @@ public partial class MainWindow
    HomeAccountInfo.Text=online?(account==null?"通过浏览器登录 Microsoft":"Microsoft · 正版账户"):unnamed?"尚未设置名称":"默认皮肤 · "+Avatars.Label(Avatars.OfflineModel(settings.PlayerName,Selected?.Minecraft??""));
    HomeAvatar.Visibility=anonymous?Visibility.Collapsed:Visibility.Visible;HomeAnonymous.Visibility=anonymous?Visibility.Visible:Visibility.Collapsed;
    if(unnamed)OfflineNameHint.Text="3–16 位字母、数字或下划线";
-   HomeOnlineHint.Text=account==null?(settings.ClientId==""?"先配置 Microsoft 登录应用。":"在浏览器登录 Microsoft 账户。"):"";
+   HomeOnlineHint.Text=account==null?(MicrosoftOAuth.ClientId(settings.ClientId)==""?"此构建尚未配置 KCL 登录应用。":"在浏览器登录 Microsoft 账户。"):"";
    HomeLoginButton.Content=account==null?"登录":"重登";
    var choices=new List<AccountChoice>{new("","添加新账号")};choices.AddRange(Accounts.List().Select(x=>new AccountChoice(x.Uuid,x.Name)));HomeAccountPicker.ItemsSource=choices;HomeAccountPicker.SelectedItem=choices.FirstOrDefault(x=>x.Uuid==account?.Uuid)??choices[0];HomeAccountActions.Visibility=account==null?Visibility.Collapsed:Visibility.Visible;
    HomeLogoutButton.Visibility=account==null?Visibility.Collapsed:Visibility.Visible;HomeRefreshAvatar.Visibility=account==null?Visibility.Collapsed:Visibility.Visible;
@@ -72,13 +72,6 @@ public partial class MainWindow
  async void HomeLoginClick(object sender,RoutedEventArgs e)
  {
   HomeLoginButton.IsEnabled=false;try{await LoginDialog();}catch(Exception ex){Error(ex);}finally{HomeLoginButton.IsEnabled=true;RefreshHomeAccount();}
- }
- bool ConfigureLoginClient()
- {
-  var dialog=new Window{Owner=this,Title="登录应用设置",Width=570,Height=310,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Background=Brush("#171F2D"),Foreground=Brush("#EEF2F8")};
-  var input=new TextBox{Text=settings.ClientId,Margin=new(0,16,0,12)};var hint=Text("填写你自己的 Microsoft 公共客户端应用 Client ID，应用需获准访问 Minecraft API。此启动器不附带开发者 ID。",12,Muted);
-  var content=Column(Text("首次登录：配置应用",22),hint,input,Row(Button("取消",()=>dialog.Close()),Button("保存并继续",()=>{if(!Guid.TryParse(input.Text.Trim(),out _)){hint.Text="Client ID 应为有效的 GUID，请检查后重试。";return;}settings.ClientId=input.Text.Trim();settings.Save();dialog.DialogResult=true;},true)));
-  dialog.Content=new Border{Padding=new(25),Child=content};return dialog.ShowDialog()==true;
  }
  async void RefreshAvatarClick(object sender,RoutedEventArgs e)=>await UpdateHomeAvatar(true);
  void HomeAccountSelectionChanged(object sender,SelectionChangedEventArgs e)
